@@ -47,6 +47,15 @@ app.post('/api/event', (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/reset', (req, res) => {
+  const key = req.get('x-reset-key') || req.query.key;
+  if (key !== (process.env.RESET_KEY || 'reset-me')) {
+    return res.status(403).json({ ok: false, error: 'invalid key' });
+  }
+  fs.writeFileSync(DATA_FILE, '[]');
+  res.json({ ok: true });
+});
+
 app.get('/api/stats', (req, res) => {
   const events = readEvents();
   const stats = {};
